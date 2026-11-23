@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape Game Téléthon – Écrans</title>
+<style>
+:root{color-scheme:dark;--bg:#040a08;--fg:#3dffa2;--dim:#15774d;--warn:#ffb020;--bad:#ff3b4d;--pnl:#0a1713;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:clamp(16px,2vw,24px)/1.5 "Courier New",monospace;overflow:hidden;position:relative}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:50}
+body.danger{animation:dg 1s infinite}
+@keyframes dg{50%{box-shadow:inset 0 0 120px var(--bad)}}
+.scr{display:none;height:100%;padding:3vh 4vw 9vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh}
+.scr.on{display:flex}
+h1{font-size:clamp(2rem,6vw,5rem);margin:0;text-shadow:0 0 18px currentColor;line-height:1.05}
+h2{margin:0;font-size:clamp(1.2rem,2.6vw,2.2rem)}
+.timer{font-size:clamp(3rem,11vw,9rem);font-weight:700;text-shadow:0 0 24px currentColor;letter-spacing:.05em}
+.warn{color:var(--warn)}.bad{color:var(--bad)}
+.glitch{animation:gl 3s infinite}
+@keyframes gl{0%,92%,100%{transform:none}94%{transform:translate(-4px,1px);color:var(--bad)}96%{transform:translate(4px,-1px)}}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.log{width:min(900px,92vw);text-align:left;height:9em;overflow:hidden;color:var(--dim);border:1px solid var(--dim);padding:8px 12px;background:var(--pnl);font-size:.8em}
+.syms{display:grid;grid-template-columns:repeat(10,1fr);gap:.3em;font-size:clamp(1.3rem,3.4vw,2.8rem);border:1px solid var(--dim);padding:1vh 2vw;background:var(--pnl)}
+.slots{display:flex;gap:1vw;justify-content:center}
+.slots span{width:2.2em;border:2px solid var(--fg);padding:.1em;font-size:1.6em}
+.bar{width:min(700px,80vw);height:22px;border:2px solid var(--fg);padding:2px}
+.bar i{display:block;height:100%;width:0;background:var(--fg);transition:width .6s}
+input{background:var(--pnl);color:var(--fg);border:2px solid var(--fg);font:inherit;font-size:2em;width:5.2em;text-align:center;letter-spacing:.3em;padding:.1em}
+input:focus{outline:3px solid var(--warn)}
+#msg{position:fixed;left:50%;top:5vh;transform:translate(-50%,-30px);width:min(900px,92vw);background:#000d;border:3px solid var(--fg);padding:16px 22px;text-align:center;opacity:0;pointer-events:none;transition:.4s;z-index:60;font-size:1.1em}
+#msg.show{opacity:1;transform:translate(-50%,0)}
+#msg.warn{border-color:var(--warn);color:var(--warn)}#msg.bad{border-color:var(--bad);color:var(--bad)}
+#ctl{position:fixed;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px;background:#000c;z-index:70;opacity:.25;transition:.3s}
+#ctl:hover,#ctl:focus-within{opacity:1}
+button{font:inherit;font-size:.7em;background:var(--pnl);color:var(--fg);border:1px solid var(--fg);padding:.4em .9em;cursor:pointer}
+button:hover,button:focus-visible{background:var(--fg);color:#000}
+.heart{position:fixed;top:-10vh;font-size:2rem;animation:fall linear forwards;z-index:5}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+.menu{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.menu a{color:var(--fg);border:2px solid var(--fg);padding:1em 1.6em;text-decoration:none}
+.menu a:hover{background:var(--fg);color:#000}
+.ok{color:#7dffc3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="msg" role="alert"></div>
+
+<section class="scr on" id="menu"><h1>MISSION TÉLÉTHON</h1><h2>Choisissez l’écran à afficher</h2>
+<div class="menu"><a href="#intro">Présentation</a><a href="#salle1">Écran salle 1</a><a href="#salle2">Écran salle 2</a></div>
+<p style="max-width:40em;font-size:.8em">Espace : démarrer ou pause · I : indice · V : réussite · R : remise à zéro · C : masquer les commandes · F : plein écran</p></section>
+
+<section class="scr" id="intro"><h1 class="glitch">MISSION TÉLÉTHON</h1><h2>LE COMPTE À REBOURS</h2>
+<div class="log" id="introlog" style="height:auto;min-height:12em;color:var(--fg)"></div>
+<p class="blink">Équipe prête ? Rendez-vous en salle 1.</p></section>
+
+<section class="scr" id="r1"><h2 class="glitch">ARCHIVES · ACCÈS VERROUILLÉ</h2>
+<div class="timer">05:00</div><div id="st1" class="warn">EN ATTENTE</div>
+<div class="syms" id="syms" aria-label="Grille de symboles"></div>
+<div>Quel symbole n’apparaît qu’une seule fois ? Notez sa valeur.</div>
+<div class="slots"><span>3</span><span>7</span><span class="blink">?</span></div>
+<div class="log" id="log1"></div></section>
+
+<section class="scr" id="r2"><h2 class="glitch">CENTRE DE CONTRÔLE · SYSTÈME VERROUILLÉ</h2>
+<div class="timer">05:00</div><div id="st2" class="warn">EN ATTENTE</div>
+<div class="bar"><i id="pg"></i></div>
+<div>Saisissez le code final (4 chiffres)</div>
+<input id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code final">
+<div id="cerr" class="bad"></div></section>
+
+<section class="scr" id="ok1"><h1 class="ok">ACCÈS AUTORISÉ</h1><h2>Cadenas ouvert. Direction la salle 2 !</h2><div class="blink">Le centre de contrôle vous attend…</div></section>
+<section class="scr" id="ok2"><h1 class="ok">SYSTÈME RÉACTIVÉ<br>MISSION ACCOMPLIE !</h1>
+<h2>Chaque énigme compte. Chaque geste compte.<br>Merci pour votre solidarité !</h2><h1 style="color:#ff5d73">TÉLÉTHON ❤</h1></section>
+<section class="scr" id="ko"><h1 class="bad glitch">TEMPS ÉCOULÉ</h1><h2 class="bad">Verrouillage définitif du système</h2>
+<p>Bravo d’avoir essayé ! L’animateur va vous aider à terminer.</p><button style="font-size:1em" onclick="resume()">Reprendre avec 1 minute</button></section>
+
+<div id="ctl"><button onclick="toggle()">▶ Démarrer / Pause</button><button onclick="hint()">💡 Indice</button><button onclick="win()">✔ Réussite</button><button onclick="route()">↺ Remise à zéro</button><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Plein écran</button><button onclick="location.hash=''">☰ Menu</button></div>
+
+<script>
+const $=s=>document.querySelector(s),T=300,FIN='3368';
+const H={1:["Observez bien toutes les tables : chaque énigme donne un chiffre.","Trois énigmes, trois chiffres : le document bleu, les archives datées et la grille de symboles de l’écran.","Le code du cadenas est 3 – 7 – 2 (372)."],
+2:["Quatre cartes posent chacune une devinette : cherchez-les sur les tables.","Trouvez le mot de chaque devinette, comptez ses lettres, puis classez les cartes par numéro de fragment (1, 2, 3, 4).","Les mots sont DON, VIE, ESPOIR, ENTRAIDE : le code final est 3368."]};
+const LOG=["> connexion au serveur de dons… OK","> chargement des archives… 42 %","> ERREUR : accès refusé","> sauvegarde solidaire introuvable","> fichiers dispersés dans 2 salles","> redémarrage impossible sans codes","> en attente d’une équipe…"];
+let room=0,left=T,run=false,hn=0,iv=0,ty=0,al=0;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));document.body.classList.remove('danger')}
+function upd(){document.querySelectorAll('.timer').forEach(e=>{e.textContent=fmt(left);e.className='timer'+(left<=30?' bad':left<=60?' warn':'')})}
+function toast(t,c,ms){const m=$('#msg');m.innerHTML=t;m.className='show '+(c||'');clearTimeout(al);al=setTimeout(()=>m.className='',ms||6000)}
+function beep(f,d){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f||660;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(d||.15))}catch(e){}}
+function stop(){clearInterval(iv);run=false}
+function route(){stop();clearInterval(ty);const h=location.hash.slice(1);room=h==='salle1'?1:h==='salle2'?2:0;left=T;hn=0;$('#msg').className='';
+ document.querySelectorAll('[id^=st]').forEach(e=>e.textContent='EN ATTENTE · appuyez sur Espace');
+ $('#pg').style.width='0';$('#code').value='';$('#cerr').textContent='';document.querySelectorAll('.heart').forEach(e=>e.remove());
+ if(room){show('r'+room);upd();if(room===1){syms();flow()}else setTimeout(()=>$('#code').focus(),50)}
+ else if(h==='intro'){show('intro');intro()}else show('menu')}
+function syms(){const s=['★','♥','○'],a=[];for(let i=0;i<40;i++)a.push(s[Math.floor(Math.random()*3)]);a[Math.floor(Math.random()*40)]='⚡';$('#syms').innerHTML=a.map(x=>'<span>'+x+'</span>').join('')}
+function flow(){const l=$('#log1');let i=0;l.textContent='';clearInterval(ty);ty=setInterval(()=>{l.innerHTML+=LOG[i%LOG.length]+'<br>';l.scrollTop=1e5;i++},1400)}
+function intro(){const t=["Un système informatique coordonne une grande opération de solidarité.","Il vient de tomber en panne.","Les codes de redémarrage sont dispersés dans deux salles.","Vous avez 10 minutes : 5 en salle 1, 5 en salle 2.","Fouillez, observez, associez, déchiffrez. Travaillez en équipe.","Si vous êtes bloqués, le système vous enverra un indice."],el=$('#introlog');el.textContent='';let l=0,c=0,out='';
+ ty=setInterval(()=>{if(l>=t.length){clearInterval(ty);return}c++;el.innerHTML=out+'> '+t[l].slice(0,c);if(c>=t[l].length){out+='> '+t[l]+'<br>';l++;c=0}},45)}
+function toggle(){if(!room)return;if(run){stop();$('#st'+room).textContent='PAUSE'}else{run=true;$('#st'+room).textContent='COMPTE À REBOURS ACTIF';beep(880,.3);iv=setInterval(tick,1000)}}
+function tick(){left--;upd();
+ if(left===60){toast('⚠ ALERTE : plus qu’une minute avant le verrouillage définitif !','warn',7000);beep(500,.5)}
+ if(left===30){toast('🚨 30 SECONDES : VERROUILLAGE IMMINENT','bad',7000);document.body.classList.add('danger');beep(300,.6)}
+ if(left<=10&&left>0)beep(1000,.08);
+ if(left<=0){stop();show('ko');beep(200,1)}}
+function resume(){left=60;show('r'+room);upd();$('#st'+room).textContent='PAUSE · Espace pour reprendre'}
+function hint(){if(!room)return;const t=H[room][Math.min(hn,2)];hn++;toast('💬 MESSAGE REÇU · INDICE '+Math.min(hn,3)+'/3<br>'+t,'',14000);beep(700,.2)}
+function win(){if(!room)return;stop();if(room===1){show('ok1');beep(800,.2);setTimeout(()=>beep(1000,.3),250)}else{show('ok2');hearts();[600,800,1000,1200].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*200))}}
+function hearts(){let n=0;const h=setInterval(()=>{const e=document.createElement('div');e.className='heart';e.textContent='❤';e.style.left=Math.random()*100+'vw';e.style.animationDuration=3+Math.random()*3+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),7000);if(++n>80)clearInterval(h)},120)}
+$('#code').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;let k=0;while(k<v.length&&v[k]===FIN[k])k++;$('#pg').style.width=(k/4*100)+'%';$('#cerr').textContent='';
+ if(v.length===4){if(v===FIN)win();else{$('#cerr').textContent='CODE INCORRECT';beep(180,.4);setTimeout(()=>{e.target.value='';$('#pg').style.width='0'},900)}}});
+document.addEventListener('keydown',e=>{if(e.target.id==='code')return;const k=e.key.toLowerCase();
+ if(e.code==='Space'){e.preventDefault();toggle()}else if(k==='i')hint();else if(k==='v')win();else if(k==='r')route();
+ else if(k==='c')$('#ctl').style.display=$('#ctl').style.display==='none'?'flex':'none';
+ else if(k==='f')document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+addEventListener('hashchange',route);route();
+</script></body></html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape Game Téléthon – Écrans</title>
+<style>
+:root{color-scheme:dark;--bg:#040a08;--fg:#3dffa2;--dim:#15774d;--warn:#ffb020;--bad:#ff3b4d;--pnl:#0a1713;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body[data-theme="b"]{--fg:#4dd2ff;--dim:#1b6f8a;--pnl:#08141a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:clamp(16px,2vw,24px)/1.5 "Courier New",monospace;overflow:hidden;position:relative;transition:color .6s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:80}
+body.danger{animation:dg 1s infinite}@keyframes dg{50%{box-shadow:inset 0 0 120px var(--bad)}}
+.scr{display:none;height:100%;padding:2vh 4vw 9vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2.2vh}
+.scr.on{display:flex}
+h1{font-size:clamp(2rem,6vw,5rem);margin:0;text-shadow:0 0 18px currentColor;line-height:1.05}
+h2{margin:0;font-size:clamp(1.1rem,2.6vw,2.2rem)}
+.timer{font-size:clamp(2.4rem,8vw,6.5rem);font-weight:700;text-shadow:0 0 24px currentColor;letter-spacing:.05em;line-height:1}
+.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:#7dffc3}
+.glitch{animation:gl 3s infinite}@keyframes gl{0%,92%,100%{transform:none}94%{transform:translate(-4px,1px);color:var(--bad)}96%{transform:translate(4px,-1px)}}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.2}}
+.log{width:min(900px,92vw);text-align:left;border:1px solid var(--dim);padding:14px 18px;background:var(--pnl);min-height:14em}
+.line{padding:.25em 0;animation:up .9s both}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.slots{display:flex;gap:1.4vw;justify-content:center;margin:1vh 0}
+.slots span{min-width:1.6em;border:3px solid var(--fg);font-size:clamp(2.4rem,7vw,5.5rem);line-height:1.3;padding:0 .2em;background:var(--pnl)}.slots span.done{background:var(--fg);color:#000}
+.fb{min-height:1.6em;font-size:1.3em}.fb.ok{color:#7dffc3}.fb.no{color:var(--bad);animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#bar{display:none;width:min(700px,80vw);height:22px;border:2px solid var(--fg);padding:2px}body[data-room="2"] #bar{display:block}#bar i{display:block;height:100%;width:0;background:var(--fg);transition:width .6s}
+#hp{font-size:.85em;color:var(--warn);line-height:1.5}
+#msg{position:fixed;left:50%;top:4vh;width:min(900px,92vw);transform:translate(-50%,-30px);background:#000e;border:3px solid var(--fg);padding:16px 22px;text-align:center;opacity:0;pointer-events:none;transition:.4s;z-index:75;font-size:1.05em}
+#msg.show{opacity:1;transform:translate(-50%,0)}#msg.warn{border-color:var(--warn);color:var(--warn)}#msg.bad{border-color:var(--bad);color:var(--bad)}
+#wait{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:6vw;z-index:70;background:#030807f2}
+#wait.show{display:flex;animation:up .6s both}
+button{font:inherit;font-size:.7em;background:var(--pnl);color:var(--fg);border:1px solid var(--fg);padding:.4em .9em;cursor:pointer}
+button:hover,button:focus-visible{background:var(--fg);color:#000}
+button{font:inherit;font-size:.8em;background:var(--pnl);color:var(--fg);border:1px solid var(--fg);padding:.4em .9em;cursor:pointer}button:hover,button:focus-visible{background:var(--fg);color:#000}
+.r1o,.r2o{display:none}body[data-room="1"] .r1o,body[data-room="2"] .r2o{display:inline-block}
+.go{font-size:1em;padding:.7em 1.6em;border:2px solid var(--fg);animation:pl 1.6s infinite}@keyframes pl{50%{box-shadow:0 0 22px var(--fg)}}
+.heart{position:fixed;top:-10vh;font-size:2rem;animation:fall linear forwards;z-index:5}@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+.menu{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.menu a{color:var(--fg);border:2px solid var(--fg);padding:1em 1.6em;text-decoration:none}.menu a:hover{background:var(--fg);color:#000}
+#ctl{position:fixed;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px;background:#000c;z-index:90;opacity:.25;transition:.3s}#ctl:hover,#ctl:focus-within{opacity:1}#ctl button{font-size:.7em}#tg{position:fixed;right:6px;bottom:6px;z-index:95;opacity:.15;font-size:1em}#tg:hover{opacity:1}.conf{position:fixed;top:-5vh;z-index:5;animation:cf linear forwards}@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="msg" role="alert"></div>
+<div id="wait"><h1 class="warn glitch">⏳ EN ATTENTE</h1><h2>La salle 2 est encore occupée.<br>Patientez quelques instants…</h2><div class="blink">Votre équipe sera appelée très bientôt.</div></div>
+
+<section class="scr on" id="menu"><h1>MISSION TÉLÉTHON</h1><h2>Choisissez l’écran à afficher</h2>
+<div class="menu"><a href="#intro">Présentation</a><a href="#salle1">Écran salle 1</a><a href="#salle2">Écran salle 2</a></div>
+<p style="max-width:46em;font-size:.72em">Espace : démarrer ou pause · chiffres : saisir le code annoncé · Retour arrière : effacer · V : valider l’étape · A : message d’attente (salle 1) · A B C D : indice carte (salle 2) · R : remise à zéro (en salle 1 : retour à la présentation) · M : masquer les commandes · F : plein écran. Les commandes en bas de l’écran apparaissent au survol de la souris.</p></section>
+
+<section class="scr" id="intro"><h1 class="glitch">MISSION TÉLÉTHON</h1><h2>LE COMPTE À REBOURS</h2><div class="log" id="il"></div><div id="ih" class="blink warn">▶ Appuyez sur Espace pour lancer le message</div></section>
+
+<section class="scr" id="rm"><h2 class="glitch" id="ttl"></h2><div class="timer">05:00</div><div id="st" class="warn">EN ATTENTE</div>
+<div id="bar"><i id="pg"></i></div><div id="sub"></div><div class="slots" id="slots"></div><div id="fb" class="fb"></div><div id="hp"></div></section>
+
+<section class="scr" id="ok1"><h1 class="ok">FÉLICITATIONS !</h1><h2>Vous avez résolu les deux énigmes de la salle 1.</h2><h2>Direction la salle 2 !</h2></section>
+<section class="scr" id="ok2"><h1 class="ok">SYSTÈME RÉACTIVÉ<br>MISSION ACCOMPLIE !</h1><h2>Chaque énigme compte. Chaque geste compte.<br>Merci pour votre solidarité !</h2><h1 style="color:#ff5d73">TÉLÉTHON ❤</h1></section>
+<section class="scr" id="ko"><h1 class="bad glitch">TEMPS ÉCOULÉ</h1><h2 class="bad">Verrouillage définitif du système</h2><p>Bravo d’avoir essayé ! L’animateur va vous aider à terminer.</p><button style="font-size:1em" onclick="resume()">Reprendre avec 1 minute</button></section>
+
+<div id="ctl"><button onclick="cmd({t:'toggle'})">▶ Démarrer / Pause</button><button class="r1o" onclick="cmd({t:'wait'})">⏳ Attente (A)</button><button class="r2o" onclick="cmd({t:'ch',k:'A'})">Carte A</button><button class="r2o" onclick="cmd({t:'ch',k:'B'})">Carte B</button><button class="r2o" onclick="cmd({t:'ch',k:'C'})">Carte C</button><button class="r2o" onclick="cmd({t:'ch',k:'D'})">Carte D</button><button onclick="cmd({t:'force'})">✔ Valider l’étape</button><button onclick="cmd({t:'reset'})">↺ Remise à zéro</button><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Plein écran</button><button onclick="location.hash=''">☰ Menu</button><button onclick="tgl()">🙈 Masquer les commandes</button></div><button id="tg" onclick="tgl()" aria-label="Afficher ou masquer les commandes">⚙</button>
+
+<script>
+const $=s=>document.querySelector(s),T=300;
+const RM={1:[{a:'15',t:'ARCHIVES · ACCÈS VERROUILLÉ',s:'Entrez le code à 2 chiffres',th:''},{a:'23',t:'DOSSIERS CHIFFRÉS · NIVEAU 2',s:'Entrez le nouveau code à 2 chiffres',th:'b'}],
+2:[{a:'2',t:'CENTRE DE CONTRÔLE · SYSTÈME VERROUILLÉ',s:'Entrez le chiffre',th:''},{a:'3368',t:'CENTRE DE CONTRÔLE · DERNIÈRE ÉTAPE',s:'Entrez le code final (4 chiffres)',th:'b'}]};
+const W2={A:['DON',1],B:['ESPOIR',3],C:['VIE',2],D:['ENTRAIDE',4]};
+const LOG=["Un système informatique coordonne une grande opération de solidarité.","Il vient de tomber en panne.","Les codes de redémarrage sont dispersés dans deux salles.","Vous avez 10 minutes : 5 en salle 1, 5 en salle 2.","Fouillez, observez, associez, déchiffrez. Travaillez en équipe.","Bonne chance, équipe !"];
+let MODE='',introOn=0,room=0,left=T,run=false,iv=0,ty=0,al=0,bd=0,st=0,buf='',lock=0,rev={A:0,B:0,C:0,D:0},AC;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));document.body.classList.remove('danger')}
+function upd(){document.querySelectorAll('.timer').forEach(e=>{e.textContent=fmt(left);e.className='timer'+(left<=30?' bad':left<=60?' warn':'')})}
+function toast(t,c,ms){const m=$('#msg');m.innerHTML=t;m.className='show '+(c||'');clearTimeout(al);al=setTimeout(()=>m.className='',ms||6000)}
+function beep(f,d,v,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'square';o.frequency.value=f||660;g.gain.value=v||.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}catch(e){}}
+function chime(){beep(660,.4,.06,'sine');setTimeout(()=>beep(990,.6,.06,'sine'),140)}
+function stop(){clearInterval(iv);run=false}
+function slots(){const a=RM[room][st].a;$('#slots').innerHTML=Array.from({length:a.length},(_,i)=>`<span class="${i<buf.length?'done':i===buf.length?'blink':''}">${buf[i]||'_'}</span>`).join('');
+ if(room===2){let k=0;while(k<buf.length&&buf[k]===a[k])k++;$('#pg').style.width=(((st?1:0)+k)/5*100)+'%'}}
+function render(){const s=RM[room][st];$('#ttl').textContent=s.t;$('#sub').textContent=s.s;document.body.dataset.theme=s.th;slots()}
+function route(){stop();clearInterval(ty);const h=location.hash.slice(1),m=h.match(/^salle([12])$/);MODE=m?'screen':h==='intro'?'intro':'';room=m?+m[1]:0;left=T;st=0;buf='';lock=0;rev={A:0,B:0,C:0,D:0};
+ document.body.dataset.room=room;document.body.dataset.theme='';['#msg','#wait'].forEach(x=>$(x).className='');
+ $('#st').textContent='EN ATTENTE · appuyez sur Espace';$('#fb').textContent='';$('#hp').innerHTML='';$('#pg').style.width='0';document.querySelectorAll('.heart,.conf').forEach(e=>e.remove());
+ if(MODE==='screen'){show('rm');upd();render()}else if(h==='intro'){show('intro');intro()}else show('menu')}
+function intro(){introOn=0;$('#il').innerHTML='';$('#ih').textContent='▶ Appuyez sur Espace pour lancer le message';$('#ih').className='blink warn'}
+function introKey(){if(!introOn){introOn=1;const el=$('#il');let i=0;const add=()=>{if(i>=LOG.length){clearInterval(ty);return}const d=document.createElement('div');d.className='line';d.textContent='> '+LOG[i++];el.appendChild(d);chime()};add();ty=setInterval(add,2300);$('#ih').textContent='Espace : passer à la salle 1';$('#ih').className=''}else location.hash='#salle1'}
+function tgl(){const c=$('#ctl');c.style.display=c.style.display==='none'?'flex':'none'}
+function alarm(){[[784,0],[622,.28],[784,.56],[622,.84]].forEach(([f,t])=>setTimeout(()=>beep(f,.24,.1,'sine'),t*1000))}
+function jingle(){[[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4],[784,.95,.15],[1047,1.1,.5],[880,1.8,.2],[988,2,.2],[1047,2.2,.2],[1319,2.45,.9]].forEach(([f,t,d])=>setTimeout(()=>{beep(f,d,.07,'triangle');beep(f/2,d,.04,'sine')},t*1000))}
+function confetti(){let n=0;const C=['#ff5d73','#ffb020','#3dffa2','#4dd2ff','#ffffff','#c77dff'];const h=setInterval(()=>{for(let k=0;k<4;k++){const e=document.createElement('div');e.className='conf';e.style.cssText='left:'+Math.random()*100+'vw;background:'+C[Math.floor(Math.random()*6)]+';animation-duration:'+(2.5+Math.random()*3)+'s;width:'+(6+Math.random()*8)+'px;height:'+(10+Math.random()*10)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),6500)}if(++n>50)clearInterval(h)},100)}
+function toggle(){if(!room)return;if(run){stop();$('#st').textContent='PAUSE'}else{run=true;$('#st').textContent='COMPTE À REBOURS ACTIF';beep(880,.3);iv=setInterval(tk,1000)}}
+function tk(){left--;upd();
+ if(left===60){toast('⚠ ALERTE : plus qu’une minute avant le verrouillage définitif !','warn',7000);beep(500,.5)}
+ if(left===30){toast('🚨 30 SECONDES : VERROUILLAGE IMMINENT','bad',7000);document.body.classList.add('danger');beep(300,.6)}
+ if(left<=10&&left>0)beep(1000,.08);
+ if(left<=0){stop();show('ko');beep(200,1)}}
+function resume(){left=60;show('rm');upd();$('#st').textContent='PAUSE · Espace pour reprendre'}
+function wait(){if(room!==1)return;const w=$('#wait');w.classList.toggle('show');if(w.classList.contains('show'))alarm()}
+function ch(k){if(room!==2)return;rev[k]=Math.min(rev[k]+1,W2[k][0].length);const t=W2[k][0].slice(0,rev[k]);
+ toast('💬 INDICE · CARTE '+k+' (fragment '+W2[k][1]+')<br><b style="font-size:1.8em;letter-spacing:.2em">'+t+'</b>','',9000);beep(700,.2);
+ $('#hp').innerHTML=Object.keys(W2).filter(x=>rev[x]).map(x=>'Carte '+x+' (fragment '+W2[x][1]+') : '+W2[x][0].slice(0,rev[x])).join('<br>')}
+function digit(d){if(!room||lock||!$('#rm').classList.contains('on'))return;const a=RM[room][st].a;if(buf.length>=a.length)return;buf+=d;slots();beep(900,.04);if(buf.length===a.length)buf===a?accept():refuse()}
+function refuse(){lock=1;const f=$('#fb');f.className='fb no';f.textContent='✘ CODE REFUSÉ';beep(180,.4);setTimeout(()=>{lock=0;buf='';f.className='fb';f.textContent='';slots()},1000)}
+function accept(){lock=1;const f=$('#fb');f.className='fb ok';f.textContent='✔ CODE ACCEPTÉ';beep(800,.15);setTimeout(()=>beep(1100,.25),160);
+ setTimeout(()=>{lock=0;buf='';f.className='fb';f.textContent='';if(st>=RM[room].length-1){stop();if(room===1){show('ok1');confetti();jingle()}else{show('ok2');hearts();[600,800,1000,1200].forEach((x,i)=>setTimeout(()=>beep(x,.25),i*200))}}else{st++;render();chime()}},1500)}
+function force(){if(!room||lock)return;buf=RM[room][st].a;slots();accept()}
+function hearts(){let n=0;const h=setInterval(()=>{const e=document.createElement('div');e.className='heart';e.textContent='❤';e.style.left=Math.random()*100+'vw';e.style.animationDuration=3+Math.random()*3+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),7000);if(++n>80)clearInterval(h)},120)}
+function back(){if(!lock){buf=buf.slice(0,-1);if(room)slots()}}
+function cmd(o){if(MODE==='screen')act(o)}
+function act(o){switch(o.t){case'toggle':toggle();break;case'digit':digit(o.v);break;case'back':back();break;case'force':force();break;case'reset':room===1?location.hash='intro':route();break;case'wait':wait();break;case'ch':ch(o.k);break;}}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(e.code==='Space'){e.preventDefault();MODE==='intro'?introKey():cmd({t:'toggle'})}else if(k==='m')tgl();else if(/^\d$/.test(k))cmd({t:'digit',v:k});else if(e.key==='Backspace')cmd({t:'back'});
+ else if(k==='a')cmd(room===1?{t:'wait'}:{t:'ch',k:'A'});else if('bcd'.includes(k)&&k.length===1)cmd({t:'ch',k:k.toUpperCase()});
+ else if(k==='v')cmd({t:'force'});else if(k==='r')cmd({t:'reset'});
+ else if(k==='f')document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+addEventListener('hashchange',route);route();
+</script></body></html>
